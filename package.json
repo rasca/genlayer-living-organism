@@ -1,0 +1,11 @@
+{
+  "name": "living-organism",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "deploy": "genlayer deploy"
+  },
+  "devDependencies": {
+    "genlayer-js": "^0.18.3"
+  }
+}
