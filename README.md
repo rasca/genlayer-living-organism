@@ -29,9 +29,9 @@ Generation 0  ──evolve()──►  Generation 1  ──evolve()──►  Ge
 | `get_generation()` | view | Current generation number |
 | `get_children()` | view | List of child contract addresses |
 
-## Deployed on Bradbury
+## Deployed on GenLayer Studio
 
-**Generation 0:** [`0x729Eba967b1de64d655bC94Ce84Ffd3E7E5b3e7e`](https://explorer.genlayer.com/address/0x729Eba967b1de64d655bC94Ce84Ffd3E7E5b3e7e)
+**Generation 0:** `0x1AD7273103F49098Be7475c54622ad787a5cC006`
 
 ## Deploy your own
 
@@ -46,8 +46,8 @@ Generation 0  ──evolve()──►  Generation 1  ──evolve()──►  Ge
 # Install dependencies
 npm install
 
-# Select the Bradbury testnet
-genlayer network set testnet-bradbury
+# Select the network (studionet, localnet, or a testnet)
+genlayer network set studionet
 
 # Deploy generation 0
 npm run deploy

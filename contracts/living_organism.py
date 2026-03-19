@@ -101,7 +101,7 @@ The first line must be: # {{ "Depends": "py-genlayer:test" }}"""
         child_contract = gl.deploy_contract(
             code=mutated_code.encode("utf-8"),
             salt_nonce=salt_nonce,
-            args=[mutated_code, int(self.generation) + 1, str(gl.contract.address)],
+            args=[mutated_code, int(self.generation) + 1, str(gl.message.contract_address)],
         )
         child_address = str(child_contract)
         self.children.append(child_address)
@@ -118,7 +118,7 @@ The first line must be: # {{ "Depends": "py-genlayer:test" }}"""
             "generation": int(self.generation),
             "parent": self.parent_address,
             "children": list(self.children),
-            "address": str(gl.contract.address),
+            "address": str(gl.message.contract_address),
         })
 
     @gl.public.view
