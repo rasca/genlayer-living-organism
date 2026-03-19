@@ -19,36 +19,61 @@ export function useEvolve(address: string) {
   });
 
   async function evolve(suggestion: string = "") {
+    console.log("[useEvolve] Starting evolution for:", address);
+    console.log("[useEvolve] Suggestion:", suggestion || "(none)");
     setState({ evolving: true, childAddress: null, error: null });
+
     try {
       const client = getClient();
+
+      console.log("[useEvolve] Sending writeContract...");
       const txHash = await client.writeContract({
         address: address as Address,
         functionName: "evolve",
         args: [suggestion],
         value: 0n,
       });
+      console.log("[useEvolve] Transaction hash:", txHash);
 
+      console.log("[useEvolve] Waiting for receipt (ACCEPTED)...");
       const receipt = await client.waitForTransactionReceipt({
         hash: txHash as TransactionHash,
         status: TransactionStatus.ACCEPTED,
         retries: 200,
       });
+      console.log("[useEvolve] Receipt received:");
+      console.log("[useEvolve]   status:", receipt.status);
+      console.log("[useEvolve]   statusName:", receipt.statusName);
+      console.log("[useEvolve]   result:", receipt.result);
+      console.log("[useEvolve]   resultName:", receipt.resultName);
+      console.log("[useEvolve]   data:", JSON.stringify(receipt.data, null, 2));
+      console.log("[useEvolve]   txData:", receipt.txData);
+      console.log("[useEvolve]   txDataDecoded:", JSON.stringify(receipt.txDataDecoded, null, 2));
+      console.log("[useEvolve]   Full receipt:", JSON.stringify(receipt, null, 2));
 
-      if (
-        receipt.status !== 5 &&
-        receipt.status !== 6 &&
-        receipt.statusName !== "ACCEPTED" &&
-        receipt.statusName !== "FINALIZED"
-      ) {
-        throw new Error("Evolution transaction failed");
+      const statusOk =
+        receipt.status === 5 ||
+        receipt.status === 6 ||
+        receipt.statusName === "ACCEPTED" ||
+        receipt.statusName === "FINALIZED";
+
+      if (!statusOk) {
+        console.error("[useEvolve] Transaction not accepted. Status:", receipt.status, receipt.statusName);
+        throw new Error(`Evolution transaction failed (status: ${receipt.statusName ?? receipt.status})`);
       }
 
-      // The return value from evolve() is the child address
-      const childAddr = receipt.data?.result as string | undefined;
-      setState({ evolving: false, childAddress: childAddr ?? null, error: null });
+      // Try multiple paths to find the child address in the receipt
+      const childAddr =
+        (receipt.data?.result as string) ??
+        (receipt.data?.contract_address as string) ??
+        null;
+
+      console.log("[useEvolve] Extracted child address:", childAddr);
+
+      setState({ evolving: false, childAddress: childAddr, error: null });
       return childAddr;
     } catch (err) {
+      console.error("[useEvolve] Error:", err);
       setState({
         evolving: false,
         childAddress: null,
