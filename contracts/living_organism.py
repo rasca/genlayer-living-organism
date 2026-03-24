@@ -39,14 +39,16 @@ Below is the current source code of generation {current_gen}:
 Your task: produce a meaningful mutation of this contract. You MUST:
 1. Keep the same class name (LivingOrganism) and the same constructor signature (__init__(self, source_code, generation, parent_address))
 2. Keep the `evolve` method intact and working — it must still be able to spawn children
-3. Keep `get_code` and `get_lineage` methods functional
+3. Keep `get_code`, `get_lineage`, and `render` methods functional
 4. Keep the same storage fields: source_code, generation, parent_address, children
 5. Keep the lint header, imports, and overall structure
 6. Keep all @gl.public decorators
+7. The `render` method MUST return an HTML string — this is the organism's visual body displayed on the web page
 
 What you CAN change:
 - Add new @gl.public.view or @gl.public.write methods with interesting behavior
 - Modify the logic or responses of any NON-core methods (anything besides evolve, get_code, get_lineage, __init__)
+- MODIFY the `render` method to produce different HTML — give the organism a unique visual identity, personality, colors, shapes, or art
 - Add new storage fields (but keep existing ones)
 - Add personality, flavor text, or unique behaviors
 - Change how the contract describes itself or interacts with callers
@@ -77,6 +79,7 @@ The first line must be: # {{ "Depends": "py-genlayer:test" }}"""
                 "def evolve(",
                 "def get_code(",
                 "def get_lineage(",
+                "def render(",
                 "def __init__(self, source_code",
                 "gl.deploy_contract(",
                 "source_code: str",
@@ -120,6 +123,15 @@ The first line must be: # {{ "Depends": "py-genlayer:test" }}"""
             "children": list(self.children),
             "address": str(gl.message.contract_address),
         })
+
+    @gl.public.view
+    def render(self) -> str:
+        return f"""<div style="text-align:center;padding:40px;font-family:monospace;">
+<h1 style="font-size:2em;color:#22c55e;">Living Organism</h1>
+<p style="color:#aaa;font-size:1.2em;">Generation {int(self.generation)}</p>
+<p style="margin-top:20px;color:#888;">I am the genesis organism. Evolve me to see what I become.</p>
+<p style="margin-top:30px;font-size:3em;">🧬</p>
+</div>"""
 
     @gl.public.view
     def get_generation(self) -> int:

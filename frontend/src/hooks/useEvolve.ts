@@ -62,13 +62,38 @@ export function useEvolve(address: string) {
         throw new Error(`Evolution transaction failed (status: ${receipt.statusName ?? receipt.status})`);
       }
 
-      // Try multiple paths to find the child address in the receipt
-      const childAddr =
-        (receipt.data?.result as string) ??
-        (receipt.data?.contract_address as string) ??
-        null;
+      // Get child address from children list
+      let childAddr: string | null = null;
+      try {
+        const children = await client.readContract({
+          address: address as Address,
+          functionName: "get_children",
+          args: [],
+        }) as string[];
+        if (children && children.length > 0) {
+          childAddr = children[children.length - 1];
+        }
+      } catch (e) {
+        console.warn("[useEvolve] Could not fetch children:", e);
+      }
 
-      console.log("[useEvolve] Extracted child address:", childAddr);
+      console.log("[useEvolve] Child address from get_children:", childAddr);
+
+      // Wait for the child's triggered deploy transaction to be ACCEPTED
+      const triggeredTxs = (receipt as Record<string, unknown>).triggered_transactions as string[] | undefined;
+      if (triggeredTxs && triggeredTxs.length > 0) {
+        console.log("[useEvolve] Waiting for child deploy tx:", triggeredTxs[0]);
+        try {
+          await client.waitForTransactionReceipt({
+            hash: triggeredTxs[0] as TransactionHash,
+            status: TransactionStatus.ACCEPTED,
+            retries: 200,
+          });
+          console.log("[useEvolve] Child deploy tx accepted");
+        } catch (e) {
+          console.warn("[useEvolve] Could not wait for child deploy tx:", e);
+        }
+      }
 
       setState({ evolving: false, childAddress: childAddr, error: null });
       return childAddr;
